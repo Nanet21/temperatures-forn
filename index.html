@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Temperaturas horno</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#dfe2e0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171a1c" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#dfe2e0;--card:#f6f7f5;--field:#fff;--ink:#1b2125;--mute:#566067;--line:#aab2b6;--acc:#f2b705;--acc-ink:#1b2125;--hot:#b4350a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a1c;--card:#21262a;--field:#2b3135;--ink:#eceff0;--mute:#9aa5ab;--line:#434c52;--hot:#ff9a6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171a1c;--card:#21262a;--field:#2b3135;--ink:#eceff0;--mute:#9aa5ab;--line:#434c52;--hot:#ff9a6b;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.25 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.top{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.top input,.top select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field);padding:0 10px}
+.seg{display:flex;gap:6px}
+button{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:0 12px;cursor:pointer}
+.seg button{flex:1}
+.seg button[aria-pressed="true"],.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.cab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 8px 0}
+.cab label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px}
+.cab .x{flex:1;min-width:0;border:1px solid var(--line);min-height:44px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}
+.r{display:flex;border:1px solid var(--line);margin-bottom:-1px;background:var(--card)}
+.l{width:40%;min-width:0;border:0;background:transparent;padding:0 2px 0 6px;min-height:44px;font-weight:700;font-size:16px}
+.l::placeholder{color:var(--ink);opacity:.8}
+.l:not(:placeholder-shown){color:var(--hot)}
+.lt{display:flex;align-items:center;width:40%;padding:0 2px 0 6px;min-height:44px;font-weight:700;font-size:16px;color:var(--hot)}
+.v{flex:1;min-width:0;border:0;border-left:1px solid var(--line);background:var(--field);text-align:center;font-size:20px;font-weight:600;min-height:44px}
+.v::placeholder,.x::placeholder{color:var(--mute);font-size:13px;font-weight:500}
+.r.b{flex-wrap:wrap}
+.r.b .lt{width:100%;min-height:28px;border-bottom:1px solid var(--line)}
+.r.b .v{flex:1 1 50%;border-left:0}
+.r.b .v+.v{border-left:1px solid var(--line)}
+input:focus{outline:2px solid var(--acc);outline-offset:-2px}
+.ext{padding:6px 8px 16px}
+.xt{display:grid;grid-template-columns:.6fr 1fr 1.4fr 1fr 1.2fr;padding-right:1px}
+.xt>*{border:1px solid var(--line);margin:0 -1px -1px 0;padding:0 2px;min-height:40px;display:flex;align-items:center;justify-content:center;background:var(--card);font-weight:700;font-size:13px;text-align:center}
+.x{background:var(--field);font-size:20px;font-weight:600;width:100%}
+.x.auto{color:var(--mute);font-style:italic}
+section{padding:8px}
+section h2{margin:4px 0 8px;font-size:20px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+li{display:flex;gap:6px}
+li .open{flex:1;text-align:left}
+.empty{color:var(--mute);padding:8px 0}
+#pbox{padding:8px;display:grid;gap:6px}
+#pbox textarea{width:100%;height:150px;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px}
+footer{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+footer .pri{flex:2}
+footer button:not(.pri){flex:1}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <input type="date" id="fecha" aria-label="Fecha">
+    <select id="turno" aria-label="Turno"><option value="0">Mañana</option><option value="1">Tarde</option><option value="2">Noche</option></select>
+  </div>
+  <div class="seg" id="horno" role="group" aria-label="Horno"><button data-n="2">Horno 2 · 63 m</button><button data-n="3">Horno 3 · 67 m</button></div>
+</header>
+<main id="main">
+  <div class="cab" id="cabbox"><label>SWIFT<input class="x" data-k="S" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label><label>PRIMARIO<input class="x" data-k="P" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label><label>CENTRAL<input class="x" data-k="C" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></label></div>
+  <div id="grid" class="grid"></div>
+  <div class="ext" id="ext"></div>
+</main>
+<section id="hist" hidden><h2>Histórico</h2><ul id="hl"></ul></section>
+<div id="pbox" hidden><textarea id="prev" readonly></textarea><button id="pclose">Cerrar</button></div>
+<footer><button class="pri" id="copy">Copiar a nota</button><button id="bh">Histórico</button><button id="clr">Vaciar</button></footer>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var KEY="hornoTemp1",TURNOS=["Mañana","Tarde","Noche"],db={recs:{},last:{}},cur;
+try{var s=localStorage.getItem(KEY);if(s)db=JSON.parse(s)}catch(e){}
+db.recs=db.recs||{};db.last=db.last||{};
+var H2={M:63,rep:false,corona:48,at:{B3:4,B2:27,B1:52},mm:{B3:[4,5],B2:[27,28],B1:[52,53]}},H3={M:67,rep:true,corona:53,at:{B3:4,B2:27,B1:59},mm:{B3:[3,5],B2:[26,28],B1:[58,60]}};
+function cfg(){return cur.horno===2?H2:H3}
+var NA='inputmode="numeric" pattern="[0-9]*" autocomplete="off"';
+var EX=[];["B1","B2","B3"].forEach(function(b){[["L","L/MAR"],["D","DESPLAZAMIENTO"],["T","TEMPERATURA"],["M","L/MONTAÑA"]].forEach(function(c){EX.push([b+c[0],b+" "+c[1]])})});
+function pad(n){return String(n).padStart(2,"0")}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function turnoNow(){var h=new Date().getHours();return h>=6&&h<14?0:h>=14&&h<22?1:2}
+function keyOf(d,t){return d+"_"+t}
+function hn(h){return h===2||h===3?h:(h&&h<=63?2:3)}
+function num(s){return s.replace(/[,.*+/-]/g," ").replace(/[^\d ]/g,"").replace(/^ +/,"").replace(/ {2,}/g," ")}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+function has(){return cur.vals.some(Boolean)||cur.labels.some(Boolean)||!!cur.corona||Object.keys(cur.ex).some(function(k){return cur.ex[k]})||Object.keys(cur.base).some(function(b){return cur.base[b]&&(cur.base[b].d||cur.base[b].t)})}
+function save(){var k=keyOf(cur.date,cur.turno);if(has())db.recs[k]=cur;else delete db.recs[k];db.last.horno=cur.horno;persist()}
+function load(d,t){cur=db.recs[keyOf(d,t)]||{date:d,turno:t,horno:db.last.horno,vals:[],labels:[],ex:{}};cur.horno=hn(cur.horno);cur.base=cur.base||{};render()}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("on")},2200)}
+function twice(b,fn){if(b.dataset.armed){b.textContent=b.dataset.t;delete b.dataset.armed;fn()}else{b.dataset.t=b.textContent;b.dataset.armed=1;b.textContent="¿Seguro?";setTimeout(function(){if(b.dataset.armed){b.textContent=b.dataset.t;delete b.dataset.armed}},3000)}}
+
+function layout(){var C=cfg(),M=C.M,it=[],bm={};
+  Object.keys(C.at).forEach(function(b){bm[C.at[b]]=b});
+  for(var m=1;m<=M;m++){if(C.rep&&bm[m])it.push({t:"b",b:bm[m],m:m});else{it.push({t:"m",m:m});if(bm[m])it.push({t:"b",b:bm[m]})}if(m===C.corona)it.push({t:"c"})}
+  for(var j=1;j<=3;j++)it.push({t:"x",m:M+j});
+  return it}
+function autoVal(k){var b=k.slice(0,2),c=k.slice(2),p=cfg().mm[b];if(!p||!c)return"";var bs=cur.base[b]||{};
+  if(c==="L")return cur.vals[p[0]-1]||"";if(c==="M")return cur.vals[p[1]-1]||"";if(c==="D")return bs.d||"";if(c==="T")return bs.t||"";return""}
+function refreshAuto(){document.querySelectorAll("#ext .x").forEach(function(i){var k=i.dataset.k,m=cur.ex[k];
+  if(m){i.value=m;i.classList.remove("auto")}else{var a=autoVal(k);i.value=a;i.classList.toggle("auto",!!a)}})}
+
+var x='<div class="xt"><span></span><span>L/MAR</span><span>DESPLAZ.</span><span>TEMP.</span><span>L/MONTAÑA</span>';
+["B1","B2","B3"].forEach(function(b){x+="<span>"+b+"</span>";["L","D","T","M"].forEach(function(c){x+='<input class="x" data-k="'+b+c+'" '+NA+' aria-label="'+b+" "+c+'">'})});
+x+="</div>";$("ext").innerHTML=x;
+
+function row(o){
+  if(o.t==="b"){var n=o.b.slice(1),bs=cur.base[o.b]||{};
+    return '<div class="r b"><span class="lt">'+n+' Base</span><input class="v" data-b="'+o.b+'" data-f="d" placeholder="mm" value="'+esc(bs.d||"")+'" '+NA+' enterkeyhint="next" aria-label="Base '+n+' desplazamiento"><input class="v" data-b="'+o.b+'" data-f="t" placeholder="ºC" value="'+esc(bs.t||"")+'" '+NA+' enterkeyhint="next" aria-label="Base '+n+' temperatura"></div>'}
+  if(o.t==="c")return '<div class="r"><span class="lt">Corona</span><input class="v" data-c="1" value="'+esc(cur.corona||"")+'" '+NA+' enterkeyhint="next" aria-label="Corona"></div>';
+  var i=o.m-1,ph=o.t==="m"?"M"+o.m:"extra";
+  return '<div class="r"><input class="l" data-i="'+i+'" placeholder="'+ph+'" value="'+esc(cur.labels[i]||"")+'" aria-label="Texto del metro '+o.m+'"><input class="v" data-i="'+i+'" value="'+esc(cur.vals[i]||"")+'" '+NA+' enterkeyhint="next" aria-label="Metro '+o.m+'"></div>'}
+
+function render(){
+  $("fecha").value=cur.date;$("turno").value=cur.turno;
+  document.querySelectorAll("#horno button").forEach(function(b){b.setAttribute("aria-pressed",String(+b.dataset.n===cur.horno))});
+  var it=layout(),per=Math.ceil(it.length/3),h="";
+  for(var c=0;c<3;c++){h+="<div>";it.slice(c*per,(c+1)*per).forEach(function(o){h+=row(o)});h+="</div>"}
+  $("grid").innerHTML=h;
+  document.querySelectorAll(".x").forEach(function(i){i.value=cur.ex[i.dataset.k]||""});
+  refreshAuto();
+}
+$("grid").addEventListener("input",function(e){var t=e.target,d=t.dataset;
+  if(d.b){t.value=t.value.replace(/\D/g,"");cur.base[d.b]=cur.base[d.b]||{};cur.base[d.b][d.f]=t.value}
+  else if(d.c){t.value=t.value.replace(/\D/g,"");cur.corona=t.value}
+  else{var i=+d.i;if(t.classList.contains("v")){t.value=num(t.value);cur.vals[i]=t.value}else cur.labels[i]=t.value}
+  refreshAuto();save()});
+$("grid").addEventListener("keydown",function(e){if(e.key!=="Enter")return;e.preventDefault();var t=e.target;
+  if(t.classList.contains("l")){t.nextElementSibling.focus();return}
+  var vs=Array.prototype.slice.call(document.querySelectorAll("#grid .v")),n=vs[vs.indexOf(t)+1];n?n.focus():t.blur()});
+$("grid").addEventListener("focusin",function(e){var t=e.target;if(t.classList.contains("v"))setTimeout(function(){t.select()},0)});
+["ext","cabbox"].forEach(function(id){
+  $(id).addEventListener("input",function(e){var t=e.target;t.value=t.value.replace(/\D/g,"");cur.ex[t.dataset.k]=t.value;t.classList.remove("auto");save()});
+  $(id).addEventListener("focusin",function(e){var t=e.target;if(t.classList.contains("x"))setTimeout(function(){t.select()},0)})});
+$("ext").addEventListener("change",refreshAuto);
+
+$("fecha").onchange=function(){if($("fecha").value)load($("fecha").value,cur.turno)};
+$("turno").onchange=function(){load(cur.date,+$("turno").value)};
+$("horno").onclick=function(e){var b=e.target.closest("button");if(!b)return;cur.horno=+b.dataset.n;save();render()};
+
+function deg(v){return v.split(" ").filter(Boolean).map(function(n){return n+"º"}).join(" ")}
+function buildText(){
+  var L=["Temperatures aires"+(cur.ex.S||cur.ex.P||cur.ex.C?" "+[cur.ex.S,cur.ex.P,cur.ex.C].map(function(v){return v||"0"}).join(" "):"")];
+  layout().forEach(function(o){
+    if(o.t==="b"){var bs=cur.base[o.b]||{};if(bs.d||bs.t)L.push(o.b.slice(1)+" Base"+(bs.d?" "+bs.d:"")+(bs.t?" "+bs.t+"º":""))}
+    else if(o.t==="c"){L.push("Corona"+(cur.corona?" "+cur.corona+"º":""))}
+    else{var i=o.m-1,lb=(cur.labels[i]||"").trim(),v=(cur.vals[i]||"").trim();
+      if(o.t==="m"){if(v||lb)L.push((lb||"M"+o.m)+(v?" "+deg(v):""))}
+      else if(v||lb)L.push((lb+" "+(v?deg(v):"")).trim())}});
+  EX.forEach(function(p){var v=cur.ex[p[0]]||autoVal(p[0]);if(v)L.push(p[1]+" "+(/[LTM]$/.test(p[0])?deg(v):v))});
+  return L.join("\n")}
+$("copy").onclick=function(){var t=buildText();
+  function fb(){var p=$("prev");p.value=t;$("pbox").hidden=false;p.focus();p.select();var ok=false;try{ok=document.execCommand("copy")}catch(_){}toast(ok?"Copiado. Pégalo en la nota":"Mantén pulsado el texto y copia")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Copiado. Pégalo en la nota")},fb)}else fb()};
+$("pclose").onclick=function(){$("pbox").hidden=true};
+
+function hist(){
+  var ks=Object.keys(db.recs).sort().reverse();
+  $("hl").innerHTML=ks.length?ks.map(function(k){var r=db.recs[k],n=r.vals.filter(Boolean).length,d=r.date.split("-");
+    return '<li><button class="open" data-k="'+k+'"><b>'+d[2]+"/"+d[1]+"/"+d[0]+"</b> · "+TURNOS[r.turno]+" · horno "+hn(r.horno)+" · "+n+' valores</button><button class="del" data-k="'+k+'">Borrar</button></li>'}).join(""):'<li class="empty">Todavía no hay registros guardados.</li>'}
+function showHist(on){$("hist").hidden=!on;$("main").hidden=on;$("bh").textContent=on?"Volver":"Histórico";if(on)hist();else window.scrollTo(0,0)}
+$("bh").onclick=function(){showHist($("hist").hidden)};
+$("hl").onclick=function(e){var b=e.target.closest("button");if(!b)return;var k=b.dataset.k;
+  if(b.classList.contains("open")){var r=db.recs[k];if(r){load(r.date,r.turno);showHist(false)}}
+  else twice(b,function(){delete db.recs[k];persist();if(keyOf(cur.date,cur.turno)===k)load(cur.date,cur.turno);hist()})};
+$("clr").onclick=function(){twice($("clr"),function(){cur.vals=[];cur.labels=[];cur.ex={};cur.base={};cur.corona="";save();render();toast("Registro vaciado")})};
+
+load(today(),turnoNow());
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
